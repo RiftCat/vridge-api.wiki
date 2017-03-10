@@ -161,7 +161,7 @@ public struct ControllerStateResponse
 }   
 ```
 
-You can find those files in API client project\Messages\v1\Controller\.
+You can find those files [here](../../tree/master/src/VRE.Vridge.API.Client/Messages/v1/Controller).
 
 
 # Full example
