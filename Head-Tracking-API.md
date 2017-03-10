@@ -112,4 +112,4 @@ public struct HeadTrackingResponse
 }
 ```
 
-You can find those files in API client project\Messages\v1\HeadTracking\.
+You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v1/HeadTracking).
