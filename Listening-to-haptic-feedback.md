@@ -3,7 +3,8 @@
 - [Connecting](#connecting)
 - [Receiving haptic pulses](#receiving-haptic-pulses)
 - [Packet layout](#packet-layout)
-# Quick facts:
+
+# Quick facts
 - Works as PUB ZMQ socket publishing at port assigned by control service while VRidge is running.
 - Uses binary-serialized messages 
 
