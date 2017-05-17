@@ -10,6 +10,7 @@
 - All matrix use column-major byte layout.
 - Uses binary-serialized messages 
 - Once you send controller state, it's used until you override it.
+- Haptic pulses are handled by broadcast channel based on PUB-SUB architecture - [see here](https://github.com/RiftCat/vridge-api/wiki/Listening-to-haptic-feedback)
 
 # Connecting
 
@@ -161,7 +162,7 @@ public struct ControllerStateResponse
 }   
 ```
 
-You can find those files [here](../../tree/master/src/VRE.Vridge.API.Client/Messages/v1/Controller).
+You can find those files [here](../../tree/master/src/VRE.Vridge.API.Client/Messages/v2/Controller).
 
 
 # Full example
