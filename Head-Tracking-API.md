@@ -18,6 +18,23 @@ See [Control channel](control-channel#connecting-to-service-endpoint) page to fi
 
 There are multiple packet types that you can send, they can be divided into 3 main categories. See [struct definition](#packet-layout) to see byte layout. All responses return ```ReplyCode: 0``` on success. See [response packets](#response-packets) for error codes.
 
+## Recentering
+
+Send a REQ packet with ```TaskType = 50```. ```Data[]``` array is ignored. This is equivalent to using recenter hotkey.
+
+## Changing HMD state
+
+You can notify SteamVR that HMD is outside tracking range. SteamVR currently shuts off display when HMD is outside range.
+
+Send a REQ packet with ```TaskType = 254```. First byte of ```Data[]``` array should be equal to:
+```
+// Currently tracked.
+Active = 0
+
+// Not in tracking range or tracking unavailable due to other reasons.
+TempUnavailable = 1
+```
+
 ## Writing tracking data
 
 |Code|Description|Data[] contents|Data format|VR rotation|VR position|Notes|
@@ -112,4 +129,4 @@ public struct HeadTrackingResponse
 }
 ```
 
-You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v1/HeadTracking).
+You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v2/HeadTracking).
