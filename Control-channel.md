@@ -9,8 +9,8 @@
 - Works as REP ZMQ socket listening at port *38219* while VRidge is running.
 - Uses JSON-serialized messages 
 - 2 functions
- - Checking current API status
- - Requesting specific data endpoint
+    - Checking current API status
+    - Requesting specific data endpoint
 
 --- 
 
@@ -34,40 +34,45 @@ controlSocket.Connect("tcp://localhost:38219"); // use ip for remote connections
 /// </summary>        
 public APIStatus GetStatus()
 {
-	APIStatus status;
+    APIStatus status;
 
-	if (controlSocket == null)
-	{
-		return null;
-	}
+    if (controlSocket == null)
+    {
+        return null;
+    }
 
-	controlSocket.SendAsJson(new ControlRequestHeader(ControlRequestCode.RequestStatus));            
-	var success = controlSocket.TryReceiveJson(out status, 500);
+    controlSocket.SendAsJson(
+        new ControlRequestHeader(ControlRequestCode.RequestStatus));
 
-	if (success)
-	{
-		return status;
-	}
+    var success = controlSocket.TryReceiveJson(out status, 500);
 
-	// Reconnect if something goes wrong
-	controlSocket.Close();
-	Connect();
+    if (success)
+    {
+        return status;
+    }
 
-	return null;
+    // Reconnect if something goes wrong
+    controlSocket.Close();
+    Connect();
+
+    return null;
 }
 ```
 
 ## Raw packet exchange
 
-Raw exchange looks like this, first you send a JSON serialized REQ with a code: 2.
-See request codes [here](#request-codes).
+Raw exchange looks like this:
+
+First, you send a JSON serialized REQ with a code: 2 (RequestStatus).
+
+(See request codes [here](#request-codes)).
 
 ### REQ packet
 
 ```json
 {
-	"ProtocolVersion":1,
-	"Code":2
+    "ProtocolVersion":1,
+    "Code":2 // RequestStatus
 }                
 ```
 
@@ -85,41 +90,46 @@ See response codes [here](#response-codes).
     {
       "Name": "Controller",
       "Code": 0
+    },
+    {
+      "Name": "Broadcast",
+      "Code": 0
     }
   ],
-  "ProtocolVersion": 1,
+  "ProtocolVersion": 3,
   "Code": 0
 }
 ```
-Each packet always contains protocol version field. Current protocol version is **1**.
+Each packet always contains protocol version field. Current protocol version is **3**.
 
 # Connecting to service endpoint
 
-Non-control data services include head tracking and controller APIs. You can use control channel to request a specific service by its name and version. It allows preserving backwards compatibility in case of breaking changes (if you request and older version, we will instantiate an older version on the server side).
+Non-control data services include head tracking, controller and broadcast listener APIs. You can use control channel to request a specific service by its name and version. It allows preserving backwards compatibility in case of breaking changes (if you request an older version, we will instantiate an older version on the server side).
 
 General connection flow goes as described below:
 
 
-1. API user sends endpoint name and its supported version number.
-2. VRidge API server instantiates API service on its side and marks the service as "in-use" while blocking other API Clients from connecting. (API Status queries will return ```InUse``` for given endpoint.
-3. VRidge API server replies with an endpoint address (e.g. ```tcp://localhost:123450```). 
-4. You connect to the given endpoint through another REQ socket. 
+1. API user sends endpoint name, app name and its supported version number.
+2. VRidge API server instantiates API service on its side and marks the service as "in-use" while blocking other apps from connecting. (API Status queries will return ```InUse``` for given endpoint.
+3. VRidge API server replies with port number. 
+4. You connect to the given **ip:port** through another REQ socket. 
 5. You should disconnect from control channel at this point and use new REQ socket for specific service.
 
 ## C# Code sample
 
 ```cs
 // Request headtracking endpoint address
-var response = controlSocket.SendAsJson(new RequestEndpoint("HeadTracking"));
+var response = controlSocket.SendAsJson(
+	new RequestEndpoint("HeadTracking", "My app"));
 EndpointCreated response = controlSocket.ReceiveJson();
 
 if(response.Code != (int) ControlResponseCode.OK)
-{	
-	HandleErrorCode(response.Code); // Refer to status codes
+{    
+    HandleErrorCode(response.Code); // Refer to status codes
 }
 
 headtrackingSocket = new RequestSocket();         
-headtrackingSocket.Connect(response.EndpointAddress);
+headtrackingSocket.Connect("tcp://localhost:" + response.Port);
 
 controlSocket.Close();
 
@@ -132,27 +142,29 @@ controlSocket.Close();
 
 ```json
 {
-	"RequestedEndpointName":"HeadTracking",
-	"ProtocolVersion":1,
-	"Code":1
+    "RequestingAppName": "Your app name as a string",
+    "RequestedEndpointName":"HeadTracking",
+    "ProtocolVersion": 3,
+    "Code":1
 }
 ```
 
 ```RequestedEndpointName``` should be a string matching one of two currently available services: 
 - ```"HeadTracking"```
 - ```"Controller"```
+- ```"Broadcast"```
 
 ### REP packet
 
 ```json
 {
-	"ProtocolVersion":1,
-	"Code":0,
-	"EndpointAddress":"tcp://localhost:38220",
-	"TimeoutSec":15
+    "ProtocolVersion":3,
+    "Code":0,
+    "Port": 38320,
+    "TimeoutSec":15
 }
 ```
-```TimeoutSec``` defines a interval after which you will be disconnected from the API (socket closes and the API is freed to be used for other clients). 
+```TimeoutSec``` defines an interval after which you will be disconnected from the API (socket closes and the API is freed to be used for other clients). 
 
 This timer is refreshed every time you send any packet to the endpoint. You can send a single zero byte (byte[]{0}) to service endpoint as a keep-alive ping if you don't have any data to send but you want to stay connected. Server will reply with a zero byte as well and refresh your timeout timer.
 
@@ -163,8 +175,8 @@ This timer is refreshed every time you send any packet to the endpoint. You can 
 ```cs
 public enum ControlRequestCode
 {
-	RequestEndpoint = 1,
-	RequestStatus = 2,        
+    RequestEndpoint = 1,
+    RequestStatus = 2,        
 }
 ```
 
@@ -173,29 +185,29 @@ public enum ControlRequestCode
 ```cs
 public enum ControlResponseCode
 {        
-	/// <summary>
-	/// API awaits connection at given endpoint.
-	/// </summary>
-	OK = 0,
+    /// <summary>
+    /// API awaits connection at given endpoint.
+    /// </summary>
+    OK = 0,
 
-	/// <summary>
-	/// API is not available because of undefined reason.
-	/// </summary>
-	NotAvailable = 1,
+    /// <summary>
+    /// API is not available because of undefined reason.
+    /// </summary>
+    NotAvailable = 1,
 
-	/// <summary>
-	/// API is in use by another client
-	/// </summary>
-	InUse = 2,
+    /// <summary>
+    /// API is in use by another client
+    /// </summary>
+    InUse = 2,
 
-	/// <summary>
-	/// Client is trying to use something that requires API client to be updated to more recent version
-	/// </summary>
-	ClientOutdated = 3,
+    /// <summary>
+    /// Client is trying to use something that requires API client to be updated to more recent version
+    /// </summary>
+    ClientOutdated = 3,
 
-	/// <summary>
-	/// VRidge needs to be updated or client is not following protocol
-	/// </summary>
-	ServerOutdated = 4,
+    /// <summary>
+    /// VRidge needs to be updated or client is not following protocol
+    /// </summary>
+    ServerOutdated = 4,
 }
 ```
