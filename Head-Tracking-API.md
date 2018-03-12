@@ -6,7 +6,7 @@
 
 # Quick facts:
 - Works as REP ZMQ socket listening at port assigned by control service while VRidge is running.
-- Uses binary-serialized messages 
+- Uses protobuf-serialized messages 
 - All matrix use **column-major** byte layout.
 - If you use any of the rotational writes, VRidge will suspend using phone rotational data for few seconds (so the camera doesn't jump around between phone rotation and your rotation). If you don't send rotational data for few seconds (currently: 5), VRidge will resume using phone rotational data.
 
@@ -20,7 +20,9 @@ There are multiple packet types that you can send, they can be divided into 3 ma
 
 ## Recentering
 
-Send a REQ packet with ```TaskType = 50```. ```Data[]``` array is ignored. This is equivalent to using recenter hotkey.
+Send a REQ packet with ```TaskType = 50```.
+
+ ```Data[]``` array is ignored. This is equivalent to using recenter hotkey.
 
 ## Changing HMD state
 
@@ -99,34 +101,49 @@ If you don't send your data for more than few seconds, VRidge will resume using 
 ## Request packets
 
 ```cs
-[StructLayout(LayoutKind.Sequential, Pack = 4)]
+[ProtoContract]
 public struct HeadTrackingRequest
 {
-	private const int CurrentVersion = 1;
+	private const int CurrentVersion = 3;
 
-	public int Version;      
-	public byte TaskType;       
-	public int DataLength;
-	
-	MarshalAs(UnmanagedType.ByValArray, SizeConst = 64)]
+	/// <summary>
+	/// Should always be 3 for v3
+	/// </summary>
+	[ProtoMember(1)]
+	public int Version;
+
+	/// <summary>
+	/// Describes how API should handle the incoming data.
+	/// See Writing tracking data paragraph for task codes.
+	/// </summary>        
+	[ProtoMember(2)]
+	public byte TaskType;
+
+	/// <summary>
+	/// Tracking data itself.
+	/// </summary>        
+	[ProtoMember(3)]
 	public byte[] Data;
-
 }
 ```
 
 ## Response packets:
 
 ```cs
-[StructLayout(LayoutKind.Sequential, Pack = 4)]
+[ProtoContract]
 public struct HeadTrackingResponse
 {        
-    public int Version;
-    public byte ReplyCode;
-    public int DataLength;
+	[ProtoMember(1)]
+	public int Version;
 
-    [MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)]
-    public float[] Data;
+	[ProtoMember(2)]
+	public byte ReplyCode;
+
+	[ProtoMember(3)]
+	public float[] Data;
 }
 ```
 
-You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v2/HeadTracking).
+You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v3/HeadTracking).
+
+See full working example in our [demo source code here](https://github.com/RiftCat/vridge-api/blob/master/src/examples/VRE.Vridge.API.DesktopClient/Service/HeadTracking/TrackingService.cs).
