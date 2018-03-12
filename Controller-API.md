@@ -1,4 +1,4 @@
-# Table of Conents
+# Table of Contents
 - [Quick facts](#quick-facts)
 - [Connecting](#connecting)
 - [Sending controller state](#sending-controller-state)
