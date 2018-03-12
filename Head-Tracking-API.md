@@ -50,8 +50,6 @@ TempUnavailable = 1
 
 ## Providing asynchronous offset
 
-**Not supported in 2.0.**
-
 You can read current phone tracking data, compare it to your own data and set rotational offset that will be applied to each mobile frame. This offset lasts until canceled or restarted. Due to nature of rotational drift it is recommended to update the offset every now and then.
 
 ### REQ
@@ -68,12 +66,10 @@ You can read current phone tracking data, compare it to your own data and set ro
 
 ## Providing synchronous offset
 
-**Not supported in 2.0.**
+This method of drift correction can cause extra latency and is recommended for advanced use cases only.
 
-This method of drift correction can cause extra latency but is more precise. 
-
-1. REQ - You request latest phone data. Listen to REP with a blocking call.
-2. REP - Server returns latest phone tracking data when it's available.
+1. REQ - You request latest pose data. Listen to REP with a blocking call.
+2. REP - Server returns latest pose data when it's available.
 3. You modify and combine the data with your tracking data.
 4. REQ - You send modified data back.
 5. REP - Servers sends OK after forwarding your updated data to VR.
@@ -86,7 +82,7 @@ This loop repeats at least 60 times per second.
 ### REQ
 |Code|Description|Data[] contents|Data format|Notes|
 |---|---|---|---|---|
-|100|Requests phone tracking data and suspends phone -> VR tracking data stream|null|null|This will block until new phone data is available, see response below|
+|100|Requests pose data and suspends phone -> VR tracking data stream|null|null|This will block until new phone data is available, see response below|
 
 ### REP
 |Code|Description|Data[] contents|Data format|Notes|
@@ -96,6 +92,11 @@ This loop repeats at least 60 times per second.
 After receiving current data you can send your tracking in data in any of the formats listed in [Writing data](#writing-tracking-data) section. You need to be quick in this mode because VR relies on your tracking data stream (phone rotational data is not used directly). 
 
 If you don't send your data for more than few seconds, VRidge will resume using phone rotational data.
+
+#### Warning: 
+Starting with v3, returned pose data is now current absolute pose (affected by other API calls), not the unmodified phone pose (like in v2). 
+
+VRidge 2.0.3 doesn't handle this mode properly and returns absolute (v3-like) data for <v3 clients too. This is fixed in 2.1.0 where v2 clients will receive phone poses and v3+ clients will receive absolute poses.
 
 # Packet layout
 
