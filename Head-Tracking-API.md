@@ -64,6 +64,9 @@ You can read current phone tracking data, compare it to your own data and set ro
 |---|---|---|---|---|
 |1|Sends current phone data|float[6]|[pitch(+up), yaw (+to left), roll(+left), X, Y, Z]|In response to 200. Phone position is always [0,0,0] but this may change in the future.|
 
+#### Warning: 
+2.0.3 issue: https://github.com/RiftCat/vridge-api/issues/13
+
 ## Providing synchronous offset
 
 This method of drift correction can cause extra latency and is recommended for advanced use cases only.
@@ -94,9 +97,7 @@ After receiving current data you can send your tracking in data in any of the fo
 If you don't send your data for more than few seconds, VRidge will resume using phone rotational data.
 
 #### Warning: 
-Starting with v3, returned pose data is now current absolute pose (affected by other API calls), not the unmodified phone pose (like in v2). 
-
-VRidge 2.0.3 doesn't handle this mode properly and returns absolute (v3-like) data for <v3 clients too. This is fixed in 2.1.0 where v2 clients will receive phone poses and v3+ clients will receive absolute poses.
+2.0.3 issue: https://github.com/RiftCat/vridge-api/issues/13
 
 # Packet layout
 
