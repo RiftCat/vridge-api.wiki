@@ -48,7 +48,9 @@ TempUnavailable = 1
 |4|Sends quaternion rotation and position|float[7]|[X, Y, Z, W, X, Y, Z] \(quaternion, then position)|From the array|From the array||
 |5|Sends position only|float[3]|[X, Y, Z]|From the phone|From the array||
 
-## Providing asynchronous offset (not supported in 2.0)
+## Providing asynchronous offset
+
+**Not supported in 2.0.**
 
 You can read current phone tracking data, compare it to your own data and set rotational offset that will be applied to each mobile frame. This offset lasts until canceled or restarted. Due to nature of rotational drift it is recommended to update the offset every now and then.
 
@@ -64,7 +66,9 @@ You can read current phone tracking data, compare it to your own data and set ro
 |---|---|---|---|---|
 |1|Sends current phone data|float[6]|[pitch(+up), yaw (+to left), roll(+left), X, Y, Z]|In response to 200. Phone position is always [0,0,0] but this may change in the future.|
 
-## Providing synchronous offset (not supported in 2.0)
+## Providing synchronous offset
+
+**Not supported in 2.0.**
 
 This method of drift correction can cause extra latency but is more precise. 
 
