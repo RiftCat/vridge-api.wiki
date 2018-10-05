@@ -48,7 +48,7 @@ TempUnavailable = 1
 |4|Sends quaternion rotation and position|float[7]|[X, Y, Z, W, X, Y, Z] \(quaternion, then position)|From the array|From the array||
 |5|Sends position only|float[3]|[X, Y, Z]|From the phone|From the array||
 
-## Providing asynchronous offset ([DEPRECATED](https://github.com/RiftCat/vridge-api/issues/15))
+## Providing asynchronous offset ~~([DEPRECATED](https://github.com/RiftCat/vridge-api/issues/15))~~
 
 You can read current phone tracking data, compare it to your own data and set rotational offset that will be applied to each mobile frame. This offset lasts until canceled or restarted. Due to nature of rotational drift it is recommended to update the offset every now and then.
 
