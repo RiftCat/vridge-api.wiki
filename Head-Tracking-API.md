@@ -39,6 +39,8 @@ TempUnavailable = 1
 
 ## Writing tracking data
 
+Note: Starting with VRidge v2.3, when reprojection-enabled device (Oculus Go, Gear VR, Vive Focus, Daydream phones) is connected, only positional data is allowed to be written ("Sends position only" packet types). These devices already have high quality rotational sensors and the experience can only be worse when paired with detached external rotational tracking system. This doesn't block writing positional data and/or yaw offsets.
+
 |Code|Description|Data[] contents|Data format|VR rotation|VR position|Notes|
 |---|---|---|---|---|---|---|
 |0|Sends pose matrix (rotation only)|float[16]|4x4 column-major transformation matrix|From the matrix|No change||
