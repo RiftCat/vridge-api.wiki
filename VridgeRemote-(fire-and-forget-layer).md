@@ -40,7 +40,7 @@ Query Status property (C#) or call getStatus() (Java) on VridgeRemote. This will
 vridge = new VridgeRemote(
                 "localhost", // target IP
                 "Desktop-Tester", // app name
-                Capabilities.Controllers | Capabilities.HeadTracking); // required capabilities
+                Capabilities.Controllers | Capabilities.HeadTracking);
 
 // Status check
 var currentStatus = vridge.Status;
