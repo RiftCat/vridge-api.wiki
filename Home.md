@@ -1,6 +1,7 @@
-This wiki contains C# examples and packet struct definitions that are needed to connect and use VRidge API.
+If you want the simplest way to get started, read about  [VridgeRemote](https://github.com/RiftCat/vridge-api/wiki/VridgeRemote-(fire-and-forget-layer)) access layer.
 
-See sidebar for specific pages.
+For advanced usage, start with [Control channel](https://github.com/RiftCat/vridge-api/wiki/Control-channel) to learn how to manually manage connection.
 
 Raw protocol definition file is available here:
 https://github.com/RiftCat/vridge-api/blob/master/src/vridge-api.proto
+
