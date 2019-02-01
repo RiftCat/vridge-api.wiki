@@ -226,5 +226,3 @@ You can find those files [here](../../tree/master/src/VRE.Vridge.API.Client/Mess
 # Full example
 
 See source in [ControllerRemote.cs](https://github.com/RiftCat/vridge-api/blob/master/src/csharp/VRE.Vridge.API.Client/Remotes/ControllerRemote.cs#L27) and test it out in Desktop Example.
-
-TODO: Change link when merged
