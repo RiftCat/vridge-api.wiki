@@ -51,4 +51,4 @@ vridge.Head?.Recenter();
 vridge.Head?.SetPosition(PositionX, PositionY, PositionZ);
 ```
 
-See ControlViewModel.cs for all other API calls (TODO: link when merged)
+See [ControlViewModel.cs](https://github.com/RiftCat/vridge-api/blob/master/src/csharp/examples/VRE.Vridge.API.DesktopClient/ViewModel/ControlViewModel.cs) for other API calls in our visual tester app.
