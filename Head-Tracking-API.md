@@ -151,6 +151,4 @@ public struct HeadTrackingResponse
 
 You can find those files [here](https://github.com/RiftCat/vridge-api/tree/master/src/VRE.Vridge.API.Client/Messages/v3/HeadTracking).
 
-See [example implementation](https://github.com/RiftCat/vridge-api/blob/v3.1/src/csharp/VRE.Vridge.API.Client/Remotes/HeadRemote.cs).
-
-TODO: Link to master when merged.
+See [example implementation](https://github.com/RiftCat/vridge-api/blob/master/src/csharp/VRE.Vridge.API.Client/Remotes/HeadRemote.cs).
