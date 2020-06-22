@@ -60,7 +60,7 @@ You can read current phone tracking data, compare it to your own data and set ro
 
 ### REP
 |Code|Description|Response|Notes|
-|---|---|---|---|---|
+|---|---|---|---|
 |2|Sending current tracked pose|TrackedPose|In response to 199.|
 
 TrackedPose is formatted as below:
